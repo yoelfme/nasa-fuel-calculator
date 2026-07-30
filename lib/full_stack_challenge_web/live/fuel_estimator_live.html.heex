@@ -1,0 +1,125 @@
+<Layouts.app flash={@flash}>
+  <div class="min-h-[calc(100vh-2rem)] flex items-center justify-center py-8">
+    <div
+      id="fuel-estimator-card"
+      class="card w-full max-w-lg rounded-3xl border border-base-300 bg-base-100 shadow-xl"
+    >
+      <div class="card-body gap-6 p-6">
+        <div class="flex items-center justify-between">
+          <h1 class="text-2xl font-semibold tracking-tight">Fuel Estimator</h1>
+          <Layouts.theme_toggle />
+        </div>
+
+        <.form for={@form} id="fuel-estimator-form" phx-change="validate" class="space-y-6">
+          <fieldset class="fieldset p-0">
+            <legend class="fieldset-legend px-0 text-xs uppercase tracking-widest text-primary">
+              Spacecraft Mass
+            </legend>
+            <.input
+              field={@form[:mass]}
+              type="number"
+              min="1"
+              class="input w-full border border-base-300 bg-base-300/50"
+            />
+          </fieldset>
+
+          <section class="space-y-3 border-t border-base-300 pt-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs font-semibold uppercase tracking-widest text-primary">
+                Flight Path
+              </span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs uppercase tracking-widest text-base-content/40">
+                  Examples
+                </span>
+                <button
+                  :for={preset <- @presets}
+                  type="button"
+                  id={"preset-#{preset.id}"}
+                  phx-click="apply-preset"
+                  phx-value-preset={preset.id}
+                  class="btn btn-sm btn-ghost border border-base-300 font-normal"
+                >
+                  {preset.name}
+                </button>
+              </div>
+            </div>
+
+            <div id="flight-steps" class="space-y-1">
+              <.inputs_for :let={step_form} field={@form[:steps]}>
+                <div
+                  id={"step-row-#{step_form.data.id}"}
+                  class="flex items-center gap-3 py-1.5"
+                >
+                  <span class="w-4 text-center text-sm text-base-content/40">
+                    {step_form.index + 1}
+                  </span>
+
+                  <.action_toggle field={step_form[:action]} />
+
+                  <.planet_select field={step_form[:planet]} options={planet_options()} />
+
+                  <span
+                    id={"step-fuel-#{step_form.data.id}"}
+                    class="ml-auto text-right text-sm text-base-content/50"
+                  >
+                    <%= if @result do %>
+                      {format_number(Enum.at(@result.per_step, step_form.index))} kg
+                    <% else %>
+                      —
+                    <% end %>
+                  </span>
+
+                  <button
+                    type="button"
+                    id={"step-remove-#{step_form.data.id}"}
+                    phx-click="remove-step"
+                    phx-value-id={step_form.data.id}
+                    aria-label="Remove step"
+                    class="btn btn-ghost btn-circle btn-xs size-7 shrink-0 border border-base-300 text-base-content/40 hover:border-error hover:text-error"
+                  >
+                    <.icon name="hero-x-mark" class="size-4" />
+                  </button>
+                </div>
+              </.inputs_for>
+            </div>
+
+            <button
+              type="button"
+              id="add-step-button"
+              phx-click="add-step"
+              class="btn btn-outline btn-primary btn-block font-normal"
+            >
+              + Add step
+            </button>
+          </section>
+
+          <section class="border-t border-base-300 pt-6">
+            <p class="text-xs font-semibold uppercase tracking-widest text-primary">
+              Total Fuel Required
+            </p>
+
+            <div class="mt-3 flex items-baseline gap-2">
+              <span id="total-fuel" class="text-5xl font-bold tracking-tight">
+                <%= if @result do %>
+                  {format_number(@result.total)}
+                <% else %>
+                  —
+                <% end %>
+              </span>
+              <span class="text-lg text-base-content/50">kg</span>
+            </div>
+
+            <p id="flight-summary" class="mt-2 text-sm text-base-content/50">
+              <%= if @result do %>
+                {length(@flight_plan.steps)} steps from {format_number(@flight_plan.mass)} kg.
+              <% else %>
+                Enter a valid mass and flight path to calculate fuel.
+              <% end %>
+            </p>
+          </section>
+        </.form>
+      </div>
+    </div>
+  </div>
+</Layouts.app>

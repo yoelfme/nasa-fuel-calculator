@@ -8,8 +8,50 @@
 import Config
 
 config :full_stack_challenge,
-  ecto_repos: [FullStackChallenge.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  planet_gravities: %{
+    earth: 9.807,
+    moon: 1.62,
+    mars: 3.711
+  },
+  fuel_formulas: %{
+    launch: %{multiplier: 0.042, offset: 33},
+    land: %{multiplier: 0.033, offset: 42}
+  },
+  mission_presets: [
+    apollo_11: %{
+      name: "Apollo 11",
+      mass: 28_801,
+      steps: [
+        %{action: :launch, planet: :earth},
+        %{action: :land, planet: :moon},
+        %{action: :launch, planet: :moon},
+        %{action: :land, planet: :earth}
+      ]
+    },
+    mars: %{
+      name: "Mars",
+      mass: 14_606,
+      steps: [
+        %{action: :launch, planet: :earth},
+        %{action: :land, planet: :mars},
+        %{action: :launch, planet: :mars},
+        %{action: :land, planet: :earth}
+      ]
+    },
+    passenger: %{
+      name: "Passenger",
+      mass: 75_432,
+      steps: [
+        %{action: :launch, planet: :earth},
+        %{action: :land, planet: :moon},
+        %{action: :launch, planet: :moon},
+        %{action: :land, planet: :mars},
+        %{action: :launch, planet: :mars},
+        %{action: :land, planet: :earth}
+      ]
+    }
+  ]
 
 # Configure the endpoint
 config :full_stack_challenge, FullStackChallengeWeb.Endpoint,

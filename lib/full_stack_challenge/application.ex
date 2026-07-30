@@ -9,11 +9,9 @@ defmodule FullStackChallenge.Application do
   def start(_type, _args) do
     children = [
       FullStackChallengeWeb.Telemetry,
-      FullStackChallenge.Repo,
-      {DNSCluster, query: Application.get_env(:full_stack_challenge, :dns_cluster_query) || :ignore},
+      {DNSCluster,
+       query: Application.get_env(:full_stack_challenge, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: FullStackChallenge.PubSub},
-      # Start a worker by calling: FullStackChallenge.Worker.start_link(arg)
-      # {FullStackChallenge.Worker, arg},
       # Start to serve requests, typically the last entry
       FullStackChallengeWeb.Endpoint
     ]

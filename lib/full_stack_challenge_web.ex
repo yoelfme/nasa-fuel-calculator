@@ -86,6 +86,7 @@ defmodule FullStackChallengeWeb do
       import Phoenix.HTML
       # Core UI components
       import FullStackChallengeWeb.CoreComponents
+      import FullStackChallengeWeb.FuelEstimatorComponents
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

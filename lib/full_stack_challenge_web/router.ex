@@ -17,7 +17,7 @@ defmodule FullStackChallengeWeb.Router do
   scope "/", FullStackChallengeWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    live "/", FuelEstimatorLive
   end
 
   # Other scopes may use custom stacks.
