@@ -97,17 +97,24 @@ defmodule FullStackChallengeWeb.Layouts do
 
   See <head> in root.html.heex which applies the theme before page load.
   """
+  attr :id, :string, default: "theme-toggle"
+  attr :class, :any, default: nil
+  attr :rest, :global
+
   def theme_toggle(assigns) do
     ~H"""
     <button
-      id="theme-toggle"
+      id={@id}
       type="button"
-      aria-label="Toggle dark mode"
-      class="btn btn-sm btn-ghost border border-base-300 rounded-full btn-circle"
+      class={["btn btn-sm btn-circle btn-ghost border border-base-300", @class]}
       phx-click={JS.dispatch("phx:toggle-theme")}
+      {@rest}
     >
       <.icon name="hero-moon" class="size-4 [[data-theme=dark]_&]:hidden" />
       <.icon name="hero-sun" class="hidden size-4 [[data-theme=dark]_&]:block" />
+      <%!-- The active theme is only known client side, so the label swaps in CSS too. --%>
+      <span class="sr-only [[data-theme=dark]_&]:hidden">Switch to dark mode</span>
+      <span class="sr-only hidden [[data-theme=dark]_&]:block">Switch to light mode</span>
     </button>
     """
   end
